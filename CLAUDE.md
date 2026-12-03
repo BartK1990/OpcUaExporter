@@ -208,3 +208,33 @@ Namespace `OpcUaBridge`. No hosting or UI dependency, so all of it is testable o
 - **The bridge keeps its state beside its executable**, addressed through `BridgePaths` — never `Directory.GetCurrentDirectory()`, which is the system directory when running as a service.
 - The bridge holds **two OPC UA identities**: a client one the upstream server trusts (`<exe>\pki\client`) and a server one downstream clients trust (`<exe>\pki\server`). They are deliberately separate key pairs; don't merge them.
 - `Bridge:Upstream:ClientApplicationName` defaults to **`OpcUaExporter`**, not `OpcUaBridge`. The SDK finds the application certificate by subject name, so this is what lets an operator copy their working exporter certificate store across and connect without touching the plant server. Changing it means issuing a new certificate and trusting it upstream.
+
+## Model routing for subagents
+
+You (the main session, Opus) are the planner and reviewer. You are explicitly allowed
+and expected to delegate work to subagents to save cost. Keep for yourself only what needs
+deep reasoning; hand the rest to a cheaper subagent (`.claude/agents/`).
+
+**Do it yourself (Opus):**
+- Understanding the request, designing the approach, breaking work into steps
+- Architecture decisions, tricky bugs, security-sensitive code, public API changes
+- Reviewing subagent output before telling the user it is done
+
+**Delegate to `implementer` (Sonnet):**
+- Writing or changing code once the plan is clear (one well-scoped step per call)
+- Writing tests, refactors with a clear target, docs updates
+
+**Delegate to `scout` (Haiku):**
+- Finding files, symbols, usages, config values; summarizing what a module does
+- Any "where is X / how is X used" question that needs many file reads
+
+**Delegate to `runner` (Haiku):**
+- Running builds and tests (`dotnet build` / `dotnet test`; on Linux use `OpcUaExporter.Linux.slnf`) and reporting a short summary of failures
+
+**How to delegate:**
+- Give each subagent a self-contained brief: goal, files involved, constraints,
+  what "done" looks like. It does not see this conversation.
+- Run independent subagents in parallel; never let two subagents edit the same files.
+- Do not delegate tasks that are a single edit or a single command: just do them.
+- If a subagent's result is wrong or incomplete twice, take the step over yourself.
+- Always verify the result (read the diff, check test output) before reporting success.
