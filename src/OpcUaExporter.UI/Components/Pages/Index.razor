@@ -376,8 +376,19 @@
                                             </td>
                                             <td>@tag.DisplayName</td>
                                             <td class="mono">@tag.NodeId</td>
-                                            @{ var valueText = reading?.Error ?? ValueFormatter.Format(reading?.Value, "–"); }
-                                            <td class="mono" title="@valueText">@valueText</td>
+                                            @{
+                                                var valueText = reading?.Error ?? ValueFormatter.Format(reading?.Value, "–");
+                                                var arrayItems = reading?.Error is null ? ValueFormatter.GetArrayItems(reading?.Value) : null;
+                                                var arrayExpanded = arrayItems is not null && _expandedArrayNodeIds.Contains(tag.NodeId);
+                                            }
+                                            <td class="mono" title="@valueText">
+                                                @if (arrayItems is not null)
+                                                {
+                                                    <button class="array-toggle" title="@(arrayExpanded ? "Hide array items" : "Show array items")"
+                                                            @onclick="() => ToggleArrayItems(tag.NodeId)">@(arrayExpanded ? "▾" : "▸") @arrayItems.Count</button>
+                                                }
+                                                @valueText
+                                            </td>
                                             <td>
                                                 @{ var autoDataType = reading?.DataType ?? tag.DataType; var rowDataType = GetDataTypeOverride(tag.NodeId) ?? autoDataType; }
                                                 <div class="inline-write">
@@ -415,6 +426,34 @@
                                             <td class="mono">@FormatTimestamp(reading?.Timestamp)</td>
                                             <td class="col-filler"></td>
                                         </tr>
+                                        @if (arrayExpanded)
+                                        {
+                                            <tr class="array-items-row">
+                                                <td colspan="3"></td>
+                                                <td colspan="7">
+                                                    @if (arrayItems!.Count == 0)
+                                                    {
+                                                        <span class="array-items-empty">Empty array</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <table class="array-items">
+                                                            <tbody>
+                                                                @for (var i = 0; i < arrayItems.Count; i++)
+                                                                {
+                                                                    var itemText = ValueFormatter.Format(arrayItems[i], "null");
+                                                                    <tr>
+                                                                        <td class="array-index mono">[@i]</td>
+                                                                        <td class="array-value mono" title="@itemText">@itemText</td>
+                                                                    </tr>
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                    }
+                                                </td>
+                                                <td class="col-filler"></td>
+                                            </tr>
+                                        }
                                     }
                                 </tbody>
                             </table>
@@ -1145,6 +1184,15 @@
         : !string.IsNullOrWhiteSpace(_writeDialogValue);
 
     private readonly Dictionary<string, string> _writeInputByNodeId = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Selected-table rows whose array value is expanded into one line per item.</summary>
+    private readonly HashSet<string> _expandedArrayNodeIds = new(StringComparer.OrdinalIgnoreCase);
+
+    private void ToggleArrayItems(string nodeId)
+    {
+        if (!_expandedArrayNodeIds.Remove(nodeId))
+            _expandedArrayNodeIds.Add(nodeId);
+    }
     private readonly Dictionary<string, string> _writeDateTimeTextByNodeId = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>

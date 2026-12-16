@@ -46,6 +46,7 @@ internal sealed class SimNodeManager : CustomNodeManager2
             AddDynamic(dynamicFolder, "Random", DataTypeIds.Double, _ => Math.Round(Random.Shared.NextDouble() * 50, 3));
             AddDynamic(dynamicFolder, "Clock", DataTypeIds.DateTime, _ => DateTime.UtcNow);
             AddDynamic(dynamicFolder, "Text", DataTypeIds.String, t => $"Tick {t}");
+            AddDynamic(dynamicFolder, "Int32Array", DataTypeIds.Int32, t => new[] { (int)t, (int)t * 2, (int)t * 3 });
 
             var staticFolder = CreateFolder(root, "Static");
             CreateVariable(staticFolder, "Boolean", DataTypeIds.Boolean, false, writable: true);
@@ -62,6 +63,7 @@ internal sealed class SimNodeManager : CustomNodeManager2
             // Declared as BaseDataType, like servers that don't publish a concrete type: the UI's manual type override is needed to write it.
             CreateVariable(staticFolder, "Variant", DataTypeIds.BaseDataType, 5, writable: true);
             CreateVariable(staticFolder, "ReadOnlyInt32", DataTypeIds.Int32, 99, writable: false);
+            CreateVariable(staticFolder, "StringArray", DataTypeIds.String, new[] { "alpha", "beta", "gamma" }, writable: false);
 
             var parent = CreateFolder(root, "Deep");
             for (var level = 1; level <= 5; level++)
@@ -131,7 +133,8 @@ internal sealed class SimNodeManager : CustomNodeManager2
             BrowseName = new QualifiedName(name, NamespaceIndex),
             DisplayName = new LocalizedText("en", name),
             DataType = dataType,
-            ValueRank = ValueRanks.Scalar,
+            ValueRank = value is Array ? ValueRanks.OneDimension : ValueRanks.Scalar,
+            ArrayDimensions = value is Array array ? new ReadOnlyList<uint>(new[] { (uint)array.Length }) : null,
             AccessLevel = access,
             UserAccessLevel = access,
             Historizing = false,
