@@ -43,4 +43,29 @@ public sealed class TagBrowserTests(E2EEnvironment env) : UiTestBase(env)
         await Expect(row).ToContainTextAsync("1234");
         AssertNoPageErrors();
     }
+
+    [Fact]
+    public async Task A_string_array_shows_its_items_and_can_be_expanded()
+    {
+        await BrowseSimServerAsync();
+        await ExpandAsync("Simulation", "Static");
+        await SelectTagsAsync("StringArray");
+
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Read Values" }).ClickAsync();
+        var row = SelectedRow("Simulation/Static/StringArray");
+        await Expect(row).ToContainTextAsync("[alpha, beta, gamma]");
+        await Expect(row).Not.ToContainTextAsync("System.String[]");
+
+        await row.Locator("button.array-toggle").ClickAsync();
+        var items = Page.Locator("tr.array-items-row table.array-items tr");
+        await Expect(items).ToHaveCountAsync(3);
+        await Expect(items.Nth(0)).ToContainTextAsync("[0]");
+        await Expect(items.Nth(0)).ToContainTextAsync("alpha");
+        await Expect(items.Nth(2)).ToContainTextAsync("gamma");
+        await Page.ScreenshotAsync(new() { Path = Path.Combine(AppContext.BaseDirectory, "string-array-expanded.png") });
+
+        await row.Locator("button.array-toggle").ClickAsync();
+        await Expect(Page.Locator("tr.array-items-row")).ToHaveCountAsync(0);
+        AssertNoPageErrors();
+    }
 }

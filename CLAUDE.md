@@ -137,7 +137,7 @@ The operation primitives all **take a session the caller owns** rather than crea
 
 ### tools/OpcUaExporter.SimServer and tests/OpcUaExporter.E2ETests
 
-- **SimServer** — OPC UA server (`SimServerHost.StartAsync(port)`) with `Objects/Simulation/{Dynamic,Static,Deep}`: once-a-second changing values, writable tags of every type in the UI's write list (plus a `BaseDataType` one that needs the manual type override and a read-only one), and a 5-level branch. Extend it when a feature needs a node shape it doesn't have yet.
+- **SimServer** — OPC UA server (`SimServerHost.StartAsync(port)`) with `Objects/Simulation/{Dynamic,Static,Deep}`: once-a-second changing values, writable tags of every type in the UI's write list (plus a `BaseDataType` one that needs the manual type override, a read-only one and a read-only `StringArray`), a changing `Int32Array`, and a 5-level branch. Extend it when a feature needs a node shape it doesn't have yet.
 - **E2ETests** — `E2EEnvironment` (collection fixture) owns the sim server, Chromium and an isolated `OPCUAEXPORTER_DATA_DIR`; `UiTestBase` gives each test a fresh web app + page and fails it on any page error or HTTP ≥ 400. Helpers: `BrowseSimServerAsync`, `ExpandAsync`, `SelectTagsAsync`, `TreeRow`, `SelectedRow`.
 
 ### OpcUaExporter.Wpf — the shell

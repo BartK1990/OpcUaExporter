@@ -24,7 +24,20 @@ public static class ValueFormatter
             null => nullText,
             DateTime dt => dt.ToString(DateTimeFormat, CultureInfo.InvariantCulture),
             DateTimeOffset dto => dto.UtcDateTime.ToString(DateTimeFormat, CultureInfo.InvariantCulture),
+            byte[] bytes => Convert.ToBase64String(bytes),
+            Array array => "[" + string.Join(", ", EnumerateItems(array).Select(i => Format(i, "null"))) + "]",
+            IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
             _ => value.ToString() ?? nullText
         };
     }
+
+    /// <summary>
+    /// The elements of an array value (a ByteString is one scalar, not an array of bytes),
+    /// or <see langword="null"/> when <paramref name="value"/> is not an array.
+    /// Multi-dimensional arrays are flattened in row-major order.
+    /// </summary>
+    public static IReadOnlyList<object?>? GetArrayItems(object? value) =>
+        value is Array array and not byte[] ? EnumerateItems(array).ToList() : null;
+
+    private static IEnumerable<object?> EnumerateItems(Array array) => array.Cast<object?>();
 }

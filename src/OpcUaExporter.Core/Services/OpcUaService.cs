@@ -1583,7 +1583,7 @@ public class OpcUaService
             foreach (var nodeId in _recordingNodeIds)
             {
                 _recordingLatestByNodeId.TryGetValue(nodeId, out var reading);
-                fields.Add(EscapeCsv(IsBadQuality(reading) ? "-" : reading!.Value?.ToString() ?? "-"));
+                fields.Add(EscapeCsv(IsBadQuality(reading) ? "-" : FormatExportValue(reading!.Value) ?? "-"));
             }
 
             _recordingWriter.WriteLine(string.Join(',', fields));
